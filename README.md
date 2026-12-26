@@ -2,7 +2,7 @@
 
 Cloudflare Workers の観測用 Worker。2 つの役割がある。
 
-1. **Tail Worker**: upstream Workers（shirankedo / swipe-persona-api / worldpulse-api）の `level=error` / 例外 / **`type:"cron_failed"` を含む `level=log`** を拾い、Notion 観測性ログ DB に記録する。AI が後追い query できるよう 7 日間の error 履歴を KV にも保存する
+1. **Tail Worker**: upstream Workers（shirankedo / worldpulse-api）の `level=error` / 例外 / **`type:"cron_failed"` を含む `level=log`** を拾い、Notion 観測性ログ DB に記録する。AI が後追い query できるよう 7 日間の error 履歴を KV にも保存する
 2. **アラートの受け口（obs-notify）**: 各サービス・SaaS からのアラートを受け、Notion 観測性ログ DB に記録し、critical だけ Discord `#obs-critical` に即時通知する。n8n の `api/obs-notify` / `api/obs-from-*` と同じ入出力で、n8n が止まっていても記録が残る
 
 warning を Discord に 1 日 1 通まとめる `cron/obs-daily-digest` は n8n 側にある（Notion DB を読むだけ）。
@@ -10,7 +10,7 @@ warning を Discord に 1 日 1 通まとめる `cron/obs-daily-digest` は n8n 
 ## 仕組み
 
 ```
-shirankedo / worldpulse-api / swipe-persona-api        各サービス・監視スクリプト        Sentry / Healthchecks.io / Grafana / Netdata
+shirankedo / worldpulse-api                            各サービス・監視スクリプト        Sentry / Healthchecks.io / Grafana / Netdata
    │  (tail_consumers でこの Worker を指定)              │ POST /obs-notify                   │ POST /obs-from/{name}
    ▼                                                     │ (X-Webhook-Secret)                 │ (X-Adapter-Token。Sentry だけパス末尾も可)
 observability-tail (この Worker) ◄──────────────────────┴────────────────────────────────────┘
